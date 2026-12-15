@@ -5,7 +5,7 @@ Subject: [PATCH] MCSR optimized Settings
 
 
 diff --git a/src/main/java/net/minecraft/server/DedicatedServerProperties.java b/src/main/java/net/minecraft/server/DedicatedServerProperties.java
-index 6786fd0947724069366a2375c710ec518a92f2b1..902410ef7b967e63b0de35b7068fbdf7b00c1dac 100644
+index 6786fd0947724069366a2375c710ec518a92f2b1..ca14a4b306d80b30e318198861fee9fcf649443a 100644
 --- a/src/main/java/net/minecraft/server/DedicatedServerProperties.java
 +++ b/src/main/java/net/minecraft/server/DedicatedServerProperties.java
 @@ -15,7 +15,7 @@ public class DedicatedServerProperties extends PropertyManager<DedicatedServerPr
@@ -38,7 +38,7 @@ index 6786fd0947724069366a2375c710ec518a92f2b1..902410ef7b967e63b0de35b7068fbdf7
          this.entityBroadcastRangePercentage = this.a("entity-broadcast-range-percentage", (integer) -> {
              return MathHelper.clamp(integer, 10, 1000);
 -        }, 100);
-+        }, 500);
++        }, 1000);
          this.playerIdleTimeout = this.b("player-idle-timeout", 0);
          this.whiteList = this.b("white-list", false);
          this.generatorSettings = GeneratorSettings.a(properties);
