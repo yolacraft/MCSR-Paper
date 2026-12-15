@@ -1,0 +1,94 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: yolacraft1604 <rubenbertram1604@gmail.com>
+Date: Tue, 15 Dec 2026 22:16:32 +0100
+Subject: [PATCH] Oneshot lag fix
+
+
+diff --git a/src/main/java/com/destroystokyo/paper/PaperConfig.java b/src/main/java/com/destroystokyo/paper/PaperConfig.java
+index 90170936b2bbdf52fa947c61b92d917c7b6573b8..8762669d35b4b38b44e3c8a7c083ae2b238be3cd 100644
+--- a/src/main/java/com/destroystokyo/paper/PaperConfig.java
++++ b/src/main/java/com/destroystokyo/paper/PaperConfig.java
+@@ -134,6 +134,8 @@ public class PaperConfig {
+     public static boolean mcsrDragonLagCompensation = true;
+     public static int mcsrDragonLagCompensationMaxTicks = 10;
+     public static int mcsrDragonLagCompensationTickOffset = 1;
++    public static boolean mcsrOneshotLagFix = true;
++    public static int mcsrOneshotLagFixMaxDistance = 256;
+ 
+     static void mcsrSettings() {
+         mcsrDragonKnockbackFix = getBoolean("MCSR.dragon-knockback-fix", true);
+@@ -144,6 +146,8 @@ public class PaperConfig {
+         mcsrDragonLagCompensationMaxTicks = getInt("MCSR.dragon-lag-compensation.max-ticks", 10);
+ 
+         mcsrDragonLagCompensationTickOffset = getInt("MCSR.dragon-lag-compensation.tick-offset", 1);
++        mcsrOneshotLagFix = getBoolean("MCSR.oneshot-lag-fix.enable", true);
++        mcsrOneshotLagFixMaxDistance = Math.max(16, getInt("MCSR.oneshot-lag-fix.max-distance", 256));
+     }
+     // MCSR end
+ 
+diff --git a/src/main/java/net/minecraft/server/EntityArrow.java b/src/main/java/net/minecraft/server/EntityArrow.java
+index 0d43eb8e1712d1b98888db7579bc343ccb1e8989..ab4d698f3c959b5b84a652c525f19a8bfcac1587 100644
+--- a/src/main/java/net/minecraft/server/EntityArrow.java
++++ b/src/main/java/net/minecraft/server/EntityArrow.java
+@@ -229,6 +229,14 @@ public abstract class EntityArrow extends IProjectile {
+                 this.setMot(vec3d3.x, vec3d3.y - 0.05000000074505806D, vec3d3.z);
+             }
+ 
++            // MCSR start - oneshot lag fix
++            if (!(this instanceof EntityThrownTrident) && EntityPlayer.mcsrIsOneshotVelocity(this.world, vec3d)
++                && this.world.getChunkIfLoadedImmediately(MathHelper.floor(d3) >> 4, MathHelper.floor(d5) >> 4) == null) {
++                this.die();
++                return;
++            }
++            // MCSR end
++
+             this.setPosition(d3, d4, d5);
+             this.checkBlockCollisions();
+         }
+diff --git a/src/main/java/net/minecraft/server/EntityPlayer.java b/src/main/java/net/minecraft/server/EntityPlayer.java
+index d5c4ac54968f5ff5e05b06fa03f1e602c8a386f2..c7dbbe0b3d2b4e2ffd356e3c171ebaa8be619336 100644
+--- a/src/main/java/net/minecraft/server/EntityPlayer.java
++++ b/src/main/java/net/minecraft/server/EntityPlayer.java
+@@ -499,6 +499,42 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
+         this.advancementDataPlayer.b(this);
+     }
+ 
++    // MCSR start
++    @Override
++    protected Vec3D a(Vec3D vec3d, EnumMoveType enummovetype) {
++        if (enummovetype == EnumMoveType.SELF && mcsrIsOneshotVelocity(this.world, vec3d)) {
++            vec3d = this.mcsrLimitToLoadedChunks(vec3d);
++        }
++        return super.a(vec3d, enummovetype);
++    }
++
++    static boolean mcsrIsOneshotVelocity(World world, Vec3D velocity) {
++        return com.destroystokyo.paper.PaperConfig.mcsrOneshotLagFix
++            && b(velocity) > 16.0D * 16.0D
++            && world.getTypeKey() == DimensionManager.THE_END;
++    }
++
++    private Vec3D mcsrLimitToLoadedChunks(Vec3D movement) {
++        double length = Math.sqrt(b(movement));
++        double maxDistance = Math.min(length, com.destroystokyo.paper.PaperConfig.mcsrOneshotLagFixMaxDistance);
++        double allowed = 0.0D;
++
++        while (allowed < maxDistance) {
++            double next = Math.min(allowed + 8.0D, maxDistance);
++            double scale = next / length;
++            int chunkX = MathHelper.floor(this.locX() + movement.x * scale) >> 4;
++            int chunkZ = MathHelper.floor(this.locZ() + movement.z * scale) >> 4;
++
++            if (this.world.getChunkIfLoadedImmediately(chunkX, chunkZ) == null) {
++                break;
++            }
++            allowed = next;
++        }
++
++        return allowed >= length ? movement : movement.a(allowed / length);
++    }
++    // MCSR end
++
+     public void playerTick() {
+         try {
+             if (valid && !this.isSpectator() || this.world.isLoaded(this.getChunkCoordinates())) { // Paper - don't tick dead players that are not in the world currently (pending respawn)
