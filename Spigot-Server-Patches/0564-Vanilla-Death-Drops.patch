@@ -1,0 +1,88 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: yolacraft1604 <rubenbertram1604@gmail.com>
+Date: Wed, 16 Dec 2026 17:22:12 +0100
+Subject: [PATCH] Vanilla Death Drops
+
+
+diff --git a/src/main/java/com/destroystokyo/paper/PaperConfig.java b/src/main/java/com/destroystokyo/paper/PaperConfig.java
+index 8762669d35b4b38b44e3c8a7c083ae2b238be3cd..c0bc99d683ba55c21efbe0e9a732e762ce4dc561 100644
+--- a/src/main/java/com/destroystokyo/paper/PaperConfig.java
++++ b/src/main/java/com/destroystokyo/paper/PaperConfig.java
+@@ -136,6 +136,7 @@ public class PaperConfig {
+     public static int mcsrDragonLagCompensationTickOffset = 1;
+     public static boolean mcsrOneshotLagFix = true;
+     public static int mcsrOneshotLagFixMaxDistance = 256;
++    public static boolean mcsrVanillaDeathDrops = true;
+ 
+     static void mcsrSettings() {
+         mcsrDragonKnockbackFix = getBoolean("MCSR.dragon-knockback-fix", true);
+@@ -148,6 +149,7 @@ public class PaperConfig {
+         mcsrDragonLagCompensationTickOffset = getInt("MCSR.dragon-lag-compensation.tick-offset", 1);
+         mcsrOneshotLagFix = getBoolean("MCSR.oneshot-lag-fix.enable", true);
+         mcsrOneshotLagFixMaxDistance = Math.max(16, getInt("MCSR.oneshot-lag-fix.max-distance", 256));
++        mcsrVanillaDeathDrops = getBoolean("MCSR.vanilla-death-drops", true);
+     }
+     // MCSR end
+ 
+diff --git a/src/main/java/net/minecraft/server/EntityPlayer.java b/src/main/java/net/minecraft/server/EntityPlayer.java
+index c7dbbe0b3d2b4e2ffd356e3c171ebaa8be619336..595d1a65429592ecff7df341b3149a36b467ada5 100644
+--- a/src/main/java/net/minecraft/server/EntityPlayer.java
++++ b/src/main/java/net/minecraft/server/EntityPlayer.java
+@@ -19,7 +19,6 @@ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
+ 
+ // CraftBukkit start
+-import com.google.common.base.Preconditions;
+ import org.bukkit.Bukkit;
+ import org.bukkit.GameMode;
+ import org.bukkit.Location;
+@@ -533,6 +532,16 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
+ 
+         return allowed >= length ? movement : movement.a(allowed / length);
+     }
++
++    public void dropDeathItem(ItemStack itemstack) {
++        EntityItem entityitem = new EntityItem(this.world, this.locX(), this.getHeadY() - 0.30000001192092896D, this.locZ(), itemstack);
++        float speed = this.random.nextFloat() * 0.5F;
++        float angle = this.random.nextFloat() * 6.2831855F;
++
++        entityitem.setPickupDelay(40);
++        entityitem.setMot((double) (-MathHelper.sin(angle) * speed), 0.20000000298023224D, (double) (MathHelper.cos(angle) * speed));
++        this.world.addEntity(entityitem, org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CUSTOM);
++    }
+     // MCSR end
+ 
+     public void playerTick() {
+diff --git a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
+index 0af6fd88d3a151c74353ba29e97d63560b2fe990..7d8c053cf07084434d606db451a01732a29a4f7f 100644
+--- a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
++++ b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
+@@ -120,7 +120,6 @@ import org.bukkit.entity.ThrownPotion;
+ import org.bukkit.entity.Vehicle;
+ import org.bukkit.entity.Villager;
+ import org.bukkit.entity.Villager.Profession;
+-import org.bukkit.entity.ExperienceOrb; // Paper
+ import org.bukkit.event.Cancellable;
+ import org.bukkit.event.Event;
+ import org.bukkit.event.Event.Result;
+@@ -218,7 +217,6 @@ import org.bukkit.inventory.EquipmentSlot;
+ import org.bukkit.inventory.InventoryView;
+ import org.bukkit.inventory.meta.BookMeta;
+ import org.bukkit.potion.PotionEffect;
+-import org.bukkit.projectiles.ProjectileSource;
+ 
+ import org.bukkit.event.entity.SpawnerSpawnEvent; // Spigot
+ 
+@@ -834,6 +832,12 @@ public class CraftEventFactory {
+         for (org.bukkit.inventory.ItemStack stack : event.getDrops()) {
+             if (stack == null || stack.getType() == Material.AIR) continue;
+ 
++            // MCSR start
++            if (com.destroystokyo.paper.PaperConfig.mcsrVanillaDeathDrops) {
++                victim.dropDeathItem(CraftItemStack.asNMSCopy(stack));
++                continue;
++            }
++            // MCSR end
+             world.dropItem(entity.getLocation(), stack);
+         }
+ 
