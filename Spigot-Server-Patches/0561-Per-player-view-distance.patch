@@ -24,14 +24,14 @@ index fa32051d704405dd78604256c3b4bad7eba7e907..23ccd69d75f271ccb2b475e8e6b82527
      }
      // MCSR end
 diff --git a/src/main/java/net/minecraft/server/EntityPlayer.java b/src/main/java/net/minecraft/server/EntityPlayer.java
-index c72cfd2bdfbe4536f6799fc4dff195c1f66d4c94..d5c4ac54968f5ff5e05b06fa03f1e602c8a386f2 100644
+index c72cfd2bdfbe4536f6799fc4dff195c1f66d4c94..6559a07aa84424f95ecf74a4cecc3541aa43084e 100644
 --- a/src/main/java/net/minecraft/server/EntityPlayer.java
 +++ b/src/main/java/net/minecraft/server/EntityPlayer.java
 @@ -115,6 +115,7 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
      public boolean supressTrackerForLogin = false; // Paper
      public boolean didPlayerJoinEvent = false; // Paper
      public Integer clientViewDistance;
-+    public int mcsrLazyViewDistance = -1; // MCSR - per player view distance, client view distance including the lazy unload buffer
++    public int lazyViewDistance = -1; // MCSR - lazy distance to reproduce vanilla loading
      // CraftBukkit end
      public PlayerNaturallySpawnCreaturesEvent playerNaturallySpawnedEvent; // Paper
  
@@ -50,29 +50,29 @@ index c72cfd2bdfbe4536f6799fc4dff195c1f66d4c94..d5c4ac54968f5ff5e05b06fa03f1e602
          // Paper start - add PlayerLocaleChangeEvent
          // Since the field is initialized to null, this event should always fire the first time the packet is received
 diff --git a/src/main/java/net/minecraft/server/PlayerChunkMap.java b/src/main/java/net/minecraft/server/PlayerChunkMap.java
-index 03a79ff9929d0df6b5a2da9d86a31c0c67a4b8cf..68cb7b36f46798eb058c640119190ecb1cd2245f 100644
+index 03a79ff9929d0df6b5a2da9d86a31c0c67a4b8cf..ce769a0b9e8397ebbae52a705141889222050d7f 100644
 --- a/src/main/java/net/minecraft/server/PlayerChunkMap.java
 +++ b/src/main/java/net/minecraft/server/PlayerChunkMap.java
 @@ -192,6 +192,32 @@ public class PlayerChunkMap extends IChunkLoader implements PlayerChunk.d {
          return Math.max(this.getEffectiveViewDistance(), this.getEffectiveNoTickViewDistance());
      }
  
-+    // MCSR start - per player view distance, only send chunks within the clients render distance
++    // MCSR start - per player view distanc
 +    public final int getPlayerViewDistance(EntityPlayer player) {
 +        int loadViewDistance = this.getLoadViewDistance();
 +        if (!com.destroystokyo.paper.PaperConfig.mcsrPerPlayerViewDistance || player.clientViewDistance == null) {
 +            return loadViewDistance;
 +        }
-+        int clientViewDistance = com.destroystokyo.paper.PaperConfig.mcsrSimulateVanillaLazyLoading && player.mcsrLazyViewDistance != -1 ? player.mcsrLazyViewDistance : player.clientViewDistance;
++        int clientViewDistance = com.destroystokyo.paper.PaperConfig.mcsrSimulateVanillaLazyLoading && player.lazyViewDistance != -1 ? player.lazyViewDistance : player.clientViewDistance;
 +        return Math.min(loadViewDistance, Math.max(2, clientViewDistance));
 +    }
 +
 +    public final void updatePlayerViewDistance(EntityPlayer player) {
 +        int clientViewDistance = player.clientViewDistance;
-+        if (player.mcsrLazyViewDistance == -1 || clientViewDistance >= player.mcsrLazyViewDistance) {
-+            player.mcsrLazyViewDistance = clientViewDistance;
++        if (player.lazyViewDistance == -1 || clientViewDistance >= player.lazyViewDistance) {
++            player.lazyViewDistance = clientViewDistance;
 +        } else {
-+            player.mcsrLazyViewDistance = Math.min(player.mcsrLazyViewDistance, clientViewDistance + 3);
++            player.lazyViewDistance = Math.min(player.lazyViewDistance, clientViewDistance + 3);
 +        }
 +        if (this.playerViewDistanceBroadcastMap.getLastViewDistance(player) == -1) {
 +            return;
