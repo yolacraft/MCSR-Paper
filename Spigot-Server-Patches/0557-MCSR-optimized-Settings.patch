@@ -4,13 +4,38 @@ Date: Sun, 8 Nov 2026 01:33:05 +0100
 Subject: [PATCH] MCSR optimized Settings
 
 
+diff --git a/src/main/java/com/destroystokyo/paper/PaperWorldConfig.java b/src/main/java/com/destroystokyo/paper/PaperWorldConfig.java
+index e471e764935e2a89560de56959a782b02e5e8fe1..eb52cc85c2ec1d8f0eb40a3462961268b10e5da6 100644
+--- a/src/main/java/com/destroystokyo/paper/PaperWorldConfig.java
++++ b/src/main/java/com/destroystokyo/paper/PaperWorldConfig.java
+@@ -332,7 +332,7 @@ public class PaperWorldConfig {
+ 
+     public int maxCollisionsPerEntity;
+     private void maxEntityCollision() {
+-        maxCollisionsPerEntity = getInt( "max-entity-collisions", this.spigotConfig.getInt("max-entity-collisions", 8) );
++        maxCollisionsPerEntity = getInt( "max-entity-collisions", this.spigotConfig.getInt("max-entity-collisions", Integer.MAX_VALUE) );
+         log( "Max Entity Collisions: " + maxCollisionsPerEntity );
+     }
+ 
+@@ -364,7 +364,7 @@ public class PaperWorldConfig {
+         disableSprintInterruptionOnAttack = getBoolean("game-mechanics.disable-sprint-interruption-on-attack", false);
+     }
+ 
+-    public boolean disableEnderpearlExploit = true;
++    public boolean disableEnderpearlExploit = false;
+     private void disableEnderpearlExploit() {
+         disableEnderpearlExploit = getBoolean("game-mechanics.disable-unloaded-chunk-enderpearl-exploit", disableEnderpearlExploit);
+         log("Disable Unloaded Chunk Enderpearl Exploit: " + (disableEnderpearlExploit ? "enabled" : "disabled"));
 diff --git a/src/main/java/net/minecraft/server/DedicatedServerProperties.java b/src/main/java/net/minecraft/server/DedicatedServerProperties.java
-index 6786fd0947724069366a2375c710ec518a92f2b1..ca14a4b306d80b30e318198861fee9fcf649443a 100644
+index 6786fd0947724069366a2375c710ec518a92f2b1..d2ec4bfa81c60cecbfef7a8a1fab1fd39fd3c4a5 100644
 --- a/src/main/java/net/minecraft/server/DedicatedServerProperties.java
 +++ b/src/main/java/net/minecraft/server/DedicatedServerProperties.java
-@@ -15,7 +15,7 @@ public class DedicatedServerProperties extends PropertyManager<DedicatedServerPr
+@@ -13,9 +13,9 @@ public class DedicatedServerProperties extends PropertyManager<DedicatedServerPr
+     public final boolean spawnAnimals = this.getBoolean("spawn-animals", true);
+     public final boolean spawnNpcs = this.getBoolean("spawn-npcs", true);
      public final boolean pvp = this.getBoolean("pvp", true);
-     public final boolean allowFlight = this.getBoolean("allow-flight", false);
+-    public final boolean allowFlight = this.getBoolean("allow-flight", false);
++    public final boolean allowFlight = this.getBoolean("allow-flight", true);
      public final String resourcePack = this.getString("resource-pack", "");
 -    public final String motd = this.getString("motd", "A Minecraft Server");
 +    public final String motd = this.getString("motd", "A Minecraft Server optimized for MCSR");
@@ -42,3 +67,72 @@ index 6786fd0947724069366a2375c710ec518a92f2b1..ca14a4b306d80b30e318198861fee9fc
          this.playerIdleTimeout = this.b("player-idle-timeout", 0);
          this.whiteList = this.b("white-list", false);
          this.generatorSettings = GeneratorSettings.a(properties);
+diff --git a/src/main/java/net/minecraft/server/EntityItem.java b/src/main/java/net/minecraft/server/EntityItem.java
+index a7860cb4ded3e9f949e6e1a7a2afacd738da756e..716f7b90658b8f885a714a1050b3e510a77daf71 100644
+--- a/src/main/java/net/minecraft/server/EntityItem.java
++++ b/src/main/java/net/minecraft/server/EntityItem.java
+@@ -186,7 +186,7 @@ public class EntityItem extends Entity {
+             // Paper end
+             // Spigot start
+             double radius = world.spigotConfig.itemMerge;
+-            List<EntityItem> list = this.world.a(EntityItem.class, this.getBoundingBox().grow(radius, radius, radius), (entityitem) -> {
++            List<EntityItem> list = this.world.a(EntityItem.class, this.getBoundingBox().grow(radius, 0.0D, radius), (entityitem) -> {
+                 // Spigot end
+                 return entityitem != this && entityitem.z();
+             });
+diff --git a/src/main/java/org/spigotmc/SpigotConfig.java b/src/main/java/org/spigotmc/SpigotConfig.java
+index e66050b87ace6544636e10123ad0963176e5fdf7..0e67ab2b76d10cea317a7036710dfbee43155457 100644
+--- a/src/main/java/org/spigotmc/SpigotConfig.java
++++ b/src/main/java/org/spigotmc/SpigotConfig.java
+@@ -343,7 +343,7 @@ public class SpigotConfig
+     public static double movedTooQuicklyMultiplier;
+     private static void movedTooQuicklyMultiplier()
+     {
+-        movedTooQuicklyMultiplier = getDouble( "settings.moved-too-quickly-multiplier", 10.0D );
++        movedTooQuicklyMultiplier = getDouble( "settings.moved-too-quickly-multiplier", 1000000.0D );
+     }
+ 
+     public static double maxHealth = 2048;
+diff --git a/src/main/java/org/spigotmc/SpigotWorldConfig.java b/src/main/java/org/spigotmc/SpigotWorldConfig.java
+index 9859e0c964e4d1e7dc7689cb97f40643a8e5cdd7..b4cd63782e6bfc660e29e5fc4df2087cd09a7e08 100644
+--- a/src/main/java/org/spigotmc/SpigotWorldConfig.java
++++ b/src/main/java/org/spigotmc/SpigotWorldConfig.java
+@@ -132,14 +132,14 @@ public class SpigotWorldConfig
+     public double itemMerge;
+     private void itemMerge()
+     {
+-        itemMerge = getDouble("merge-radius.item", 2.5 );
++        itemMerge = getDouble("merge-radius.item", 0.5 );
+         log( "Item Merge Radius: " + itemMerge );
+     }
+ 
+     public double expMerge;
+     private void expMerge()
+     {
+-        expMerge = getDouble("merge-radius.exp", 3.0 );
++        expMerge = getDouble("merge-radius.exp", 0.0 );
+         log( "Experience Merge Radius: " + expMerge );
+     }
+ 
+@@ -176,14 +176,14 @@ public class SpigotWorldConfig
+         log( "Item Despawn Rate: " + itemDespawnRate );
+     }
+ 
+-    public int animalActivationRange = 32;
+-    public int monsterActivationRange = 32;
+-    public int raiderActivationRange = 48;
+-    public int miscActivationRange = 16;
++    public int animalActivationRange = 0;
++    public int monsterActivationRange = 0;
++    public int raiderActivationRange = 0;
++    public int miscActivationRange = 0;
+     // Paper start
+-    public int flyingMonsterActivationRange = 32;
+-    public int waterActivationRange = 16;
+-    public int villagerActivationRange = 32;
++    public int flyingMonsterActivationRange = 0;
++    public int waterActivationRange = 0;
++    public int villagerActivationRange = 0;
+     public int wakeUpInactiveAnimals = 4;
+     public int wakeUpInactiveAnimalsEvery = 60*20;
+     public int wakeUpInactiveAnimalsFor = 5*20;
