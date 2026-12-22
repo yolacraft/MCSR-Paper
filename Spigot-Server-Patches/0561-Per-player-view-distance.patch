@@ -5,27 +5,24 @@ Subject: [PATCH] Per player view distance
 
 
 diff --git a/src/main/java/com/destroystokyo/paper/PaperConfig.java b/src/main/java/com/destroystokyo/paper/PaperConfig.java
-index d20153e52114db37c3b6ae91ec73db75a1da7f84..90170936b2bbdf52fa947c61b92d917c7b6573b8 100644
+index fa32051d704405dd78604256c3b4bad7eba7e907..23ccd69d75f271ccb2b475e8e6b8252751c91efc 100644
 --- a/src/main/java/com/destroystokyo/paper/PaperConfig.java
 +++ b/src/main/java/com/destroystokyo/paper/PaperConfig.java
-@@ -128,6 +128,8 @@ public class PaperConfig {
+@@ -128,10 +128,14 @@ public class PaperConfig {
  
      // MCSR start
      public static boolean mcsrDragonKnockbackFix = true;
 +    public static boolean mcsrPerPlayerViewDistance = true;
 +    public static boolean mcsrSimulateVanillaLazyLoading = true;
      public static boolean mcsrCrystalProjectileExplosionFix = true;
-     public static boolean mcsrDragonLagCompensation = true;
-     public static int mcsrDragonLagCompensationMaxTicks = 10;
-@@ -135,6 +137,8 @@ public class PaperConfig {
  
      static void mcsrSettings() {
          mcsrDragonKnockbackFix = getBoolean("MCSR.dragon-knockback-fix", true);
 +        mcsrPerPlayerViewDistance = getBoolean("MCSR.per-player-view-distance.enable", true);
 +        mcsrSimulateVanillaLazyLoading = getBoolean("MCSR.per-player-view-distance.simulate-vanilla-lazy-loading", true);
          mcsrCrystalProjectileExplosionFix = getBoolean("MCSR.crystal-projectile-explosion-fix", true);
-         mcsrDragonLagCompensation = getBoolean("MCSR.dragon-lag-compensation.enable", true);
-         mcsrDragonLagCompensationMaxTicks = getInt("MCSR.dragon-lag-compensation.max-ticks", 10);
+     }
+     // MCSR end
 diff --git a/src/main/java/net/minecraft/server/EntityPlayer.java b/src/main/java/net/minecraft/server/EntityPlayer.java
 index c72cfd2bdfbe4536f6799fc4dff195c1f66d4c94..d5c4ac54968f5ff5e05b06fa03f1e602c8a386f2 100644
 --- a/src/main/java/net/minecraft/server/EntityPlayer.java

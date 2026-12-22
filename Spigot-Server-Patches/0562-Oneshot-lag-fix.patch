@@ -5,22 +5,21 @@ Subject: [PATCH] Oneshot lag fix
 
 
 diff --git a/src/main/java/com/destroystokyo/paper/PaperConfig.java b/src/main/java/com/destroystokyo/paper/PaperConfig.java
-index 90170936b2bbdf52fa947c61b92d917c7b6573b8..8762669d35b4b38b44e3c8a7c083ae2b238be3cd 100644
+index 23ccd69d75f271ccb2b475e8e6b8252751c91efc..f41f126974f9fe663f1afc2036eb61060aed844f 100644
 --- a/src/main/java/com/destroystokyo/paper/PaperConfig.java
 +++ b/src/main/java/com/destroystokyo/paper/PaperConfig.java
-@@ -134,6 +134,8 @@ public class PaperConfig {
-     public static boolean mcsrDragonLagCompensation = true;
-     public static int mcsrDragonLagCompensationMaxTicks = 10;
-     public static int mcsrDragonLagCompensationTickOffset = 1;
+@@ -131,12 +131,16 @@ public class PaperConfig {
+     public static boolean mcsrPerPlayerViewDistance = true;
+     public static boolean mcsrSimulateVanillaLazyLoading = true;
+     public static boolean mcsrCrystalProjectileExplosionFix = true;
 +    public static boolean mcsrOneshotLagFix = true;
 +    public static int mcsrOneshotLagFixMaxDistance = 256;
  
      static void mcsrSettings() {
          mcsrDragonKnockbackFix = getBoolean("MCSR.dragon-knockback-fix", true);
-@@ -144,6 +146,8 @@ public class PaperConfig {
-         mcsrDragonLagCompensationMaxTicks = getInt("MCSR.dragon-lag-compensation.max-ticks", 10);
- 
-         mcsrDragonLagCompensationTickOffset = getInt("MCSR.dragon-lag-compensation.tick-offset", 1);
+         mcsrPerPlayerViewDistance = getBoolean("MCSR.per-player-view-distance.enable", true);
+         mcsrSimulateVanillaLazyLoading = getBoolean("MCSR.per-player-view-distance.simulate-vanilla-lazy-loading", true);
+         mcsrCrystalProjectileExplosionFix = getBoolean("MCSR.crystal-projectile-explosion-fix", true);
 +        mcsrOneshotLagFix = getBoolean("MCSR.oneshot-lag-fix.enable", true);
 +        mcsrOneshotLagFixMaxDistance = Math.max(16, getInt("MCSR.oneshot-lag-fix.max-distance", 256));
      }

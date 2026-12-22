@@ -5,19 +5,19 @@ Subject: [PATCH] Vanilla Death Drops
 
 
 diff --git a/src/main/java/com/destroystokyo/paper/PaperConfig.java b/src/main/java/com/destroystokyo/paper/PaperConfig.java
-index 8762669d35b4b38b44e3c8a7c083ae2b238be3cd..c0bc99d683ba55c21efbe0e9a732e762ce4dc561 100644
+index f41f126974f9fe663f1afc2036eb61060aed844f..68bc6bd57c5e6ee2b633ee7b1be9c279078305b4 100644
 --- a/src/main/java/com/destroystokyo/paper/PaperConfig.java
 +++ b/src/main/java/com/destroystokyo/paper/PaperConfig.java
-@@ -136,6 +136,7 @@ public class PaperConfig {
-     public static int mcsrDragonLagCompensationTickOffset = 1;
+@@ -133,6 +133,7 @@ public class PaperConfig {
+     public static boolean mcsrCrystalProjectileExplosionFix = true;
      public static boolean mcsrOneshotLagFix = true;
      public static int mcsrOneshotLagFixMaxDistance = 256;
 +    public static boolean mcsrVanillaDeathDrops = true;
  
      static void mcsrSettings() {
          mcsrDragonKnockbackFix = getBoolean("MCSR.dragon-knockback-fix", true);
-@@ -148,6 +149,7 @@ public class PaperConfig {
-         mcsrDragonLagCompensationTickOffset = getInt("MCSR.dragon-lag-compensation.tick-offset", 1);
+@@ -141,6 +142,7 @@ public class PaperConfig {
+         mcsrCrystalProjectileExplosionFix = getBoolean("MCSR.crystal-projectile-explosion-fix", true);
          mcsrOneshotLagFix = getBoolean("MCSR.oneshot-lag-fix.enable", true);
          mcsrOneshotLagFixMaxDistance = Math.max(16, getInt("MCSR.oneshot-lag-fix.max-distance", 256));
 +        mcsrVanillaDeathDrops = getBoolean("MCSR.vanilla-death-drops", true);
